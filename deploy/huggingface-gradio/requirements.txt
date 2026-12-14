@@ -1,0 +1,7 @@
+# Gradio Space runtime (the API service's FastAPI deps are not needed here;
+# HF installs this file at the Space root).
+gradio==6.33.0
+numpy==2.5.5
+httpx==0.29.0
+pydantic==2.14.4
+pydantic-settings==2.16.4

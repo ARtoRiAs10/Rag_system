@@ -61,3 +61,24 @@ GitHub repos (New Space → "Import from GitHub"). If yours offers it, point
 it at this repo, choose Docker SDK, and ensure the root `Dockerfile` +
 a frontmatter README (from `deploy/huggingface/README.md`) are used.
 The manual git-push path above always works and is what we recommend.
+
+## If your Space UI only offers Static / Gradio (no Docker option)
+
+Some accounts/regions currently show only **Static** and **Gradio** SDKs
+when creating a Space. Use the **Gradio variant** — no Docker needed:
+
+1. Create the Space with SDK = **Gradio**.
+2. In the Space repo root, place:
+   - `deploy/huggingface-gradio/README.md` **as the root `README.md`**
+     (its frontmatter sets `sdk: gradio` + `app_file: app_gradio.py`)
+   - `deploy/huggingface-gradio/app_gradio.py` (root `app_gradio.py`)
+   - `deploy/huggingface-gradio/requirements.txt` (root `requirements.txt`)
+   - the **`app/` package** (root `app/`) and **`data/sample_docs/`**
+3. Push. HF installs the root requirements and runs `app_gradio.py`.
+   The UI uses the retrieval core in-process (same chunking/TF-IDF/
+   generation code); sample docs seed on boot; set `OPENROUTER_API_KEY`
+   as a Space secret if you want LLM answers (default stays extractive).
+   Unlike the Docker path there is no separate API key/rate-limit layer
+   in-process — the Space's ephemeral, public-demo scope applies.
+
+Static SDK is not suitable (the app needs a Python backend).
