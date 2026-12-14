@@ -1,0 +1,38 @@
+# RagSystem: API + Streamlit UI. Shared index persists in ./data (volume).
+#   docker compose up --build
+#   UI http://localhost:8501 · API http://localhost:8000/docs
+# Set a real API_KEY in .env for anything beyond local use (see .env.example).
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: rag-system-api:local
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      API_KEY: ${API_KEY:-}
+      DATA_DIR: /app/data
+      SEED_SAMPLE_DOCS: "true"
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    image: rag-system-ui:local
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy

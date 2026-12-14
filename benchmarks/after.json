@@ -1,0 +1,30 @@
+{
+  "n_docs": 4,
+  "stats": {
+    "documents": 4,
+    "chunks": 4
+  },
+  "ingest_all_s": 0.00116,
+  "ingest_docs_per_s": 3462.0,
+  "query_mean_s": 0.00025,
+  "recall_at_3": 1.0,
+  "golden": [
+    {
+      "question": "how does retrieval augmented generation work?",
+      "expected": "rag-basics.md"
+    },
+    {
+      "question": "what is the CAP theorem in distributed systems?",
+      "expected": "distributed-systems.md"
+    },
+    {
+      "question": "how do I build APIs with FastAPI and Pydantic?",
+      "expected": "python-fastapi.md"
+    },
+    {
+      "question": "why do ocean currents affect coastal climate?",
+      "expected": "climate.md"
+    }
+  ],
+  "repeat": 5
+}
