@@ -73,6 +73,8 @@ keep TF-IDF/JSON as the no-DB fallback — interface already isolates this in
 
 ## Free-tier-only deployment
 
+> **Hugging Face Spaces walkthrough:** see [huggingface-spaces.md](huggingface-spaces.md) for the all-in-one Docker Space steps (root `Dockerfile` + Space README frontmatter are prepared in `deploy/huggingface/`).
+
 Yes — with honest caveats. The all-in-one image (`Dockerfile.allinone`:
 API on internal :8000 + Streamlit UI on public `$PORT`, sample docs seeded)
 exists precisely for single-container free hosts. Verified locally:
