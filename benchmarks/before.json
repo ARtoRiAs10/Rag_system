@@ -1,0 +1,7 @@
+{
+  "note": "Pre-upgrade baseline: repository contained only a LICENSE file (commit 3cae011). No code, tests, or endpoints existed to benchmark.",
+  "code_files": 0,
+  "tests": 0,
+  "endpoints": 0,
+  "recall_at_3": null
+}

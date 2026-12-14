@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+.env
+data/index.json
+data/index.json.tmp
+*.tmp
+SKILL.md
