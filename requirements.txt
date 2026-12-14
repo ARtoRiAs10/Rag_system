@@ -5,3 +5,7 @@ pydantic==2.14.4
 pydantic-settings==2.16.4
 numpy==2.5.5
 httpx==0.29.0
+
+# Streamlit Cloud playground (app_streamlit.py) — not needed by the API image
+# (Dockerfile.api strips this line; Dockerfile.allinone installs it separately).
+streamlit==1.68.0
