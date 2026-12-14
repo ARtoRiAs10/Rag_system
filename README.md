@@ -3,8 +3,9 @@
 An **offline-first Retrieval-Augmented Generation service**: ingest text
 documents, chunk and index them with TF-IDF, then ask questions and get
 **cited answers** grounded in retrieved chunks. No API keys or model
-downloads required to run — an optional OpenAI-compatible LLM provider can
-be enabled via env vars for synthesized answers.
+downloads required to run — an OpenAI-compatible LLM provider (OpenRouter incl. `:free` models,
+or OpenAI) can be enabled via env vars for synthesized answers —
+switchable to any model at runtime via `PUT /api/v1/llm/model`.
 
 > This repository started as an empty commit (LICENSE only). It was built
 > production-grade from scratch per the production-grade-repo skill:
@@ -59,7 +60,7 @@ query, 20/min ingest per client.
 ```bash
 pip install -r requirements-dev.txt
 ruff check . && ruff format --check app tests benchmarks
-python -m pytest -q --cov=app          # 33 tests, coverage gate 85%
+python -m pytest -q --cov=app          # 42 tests, coverage gate 85%
 python benchmarks/bench.py --repeat 5  # latency + recall@3 on sample corpus
 ```
 
@@ -74,7 +75,7 @@ on the 4-document sample corpus (toy-scale — see caveats there).
 
 | Metric | Before (empty repo) | After | Improvement |
 |---|---|---|---|
-| Tests | 0 | **33 passed** (95.3% coverage) | new suite |
+| Tests | 0 | **42 passed** (95.3% coverage) | new suite |
 | Retrieval recall@3 (golden) | n/a | **1.0** (4/4) | measured |
 | Query latency (in-process) | n/a | ~0.25 ms | measured (toy corpus) |
 | Ingest throughput | n/a | ~3,460 docs/s | measured (toy corpus) |
@@ -101,6 +102,13 @@ UI alone can go on Streamlit Community Cloud pointing `API_BASE_URL` at
 your hosted API. Kubernetes manifests are intentionally not shipped: the
 index is single-node in-memory+JSON (see AUDIT limits) — scale-out needs an
 external vector store first.
+
+## Database (roadmap)
+
+v1 persists its index to `data/index.json` (single-node). When you outgrow
+that (neural embeddings/pgvector or multi-replica), the recommended target
+is **Neon** (serverless Postgres + pgvector) over Supabase for this app —
+rationale and migration path in [docs/deployment.md](docs/deployment.md).
 
 ## Security (OWASP)
 

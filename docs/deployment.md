@@ -44,3 +44,29 @@ multi-replica or large corpora: swap `TfidfIndex` for a neural embedder +
 external vector store (pgvector/Qdrant) behind `app/store.py`'s interface,
 and put the index file on shared storage. Kubernetes manifests are
 intentionally not shipped until that storage layer exists.
+
+## Database choice: Neon vs Supabase (when you outgrow JSON persistence)
+
+Current v1 stores the index in `data/index.json` (single-node scope, see
+AUDIT.md). You only *need* a database when you (a) switch TF-IDF → neural
+embeddings + pgvector, (b) run >1 replica, or (c) need durable audit/query
+history. When that day comes:
+
+| | **Neon** (recommended for this app) | **Supabase** |
+|---|---|---|
+| What it is | Serverless PostgreSQL, nothing bundled | Postgres + Auth, Storage, Edge Functions, Realtime |
+| pgvector | ✅ first-class (`vector` extension, good ANN perf) | ✅ pgvector supported |
+| Auth fit | We already have API-key auth in-app; Neon stays storage-only | Built-in user Auth would replace/augment API keys — nice if you want real user accounts, but couples app logic to their auth model + RLS policies |
+| Ops | Branching, autosuspend-to-zero (cost ~$0 idle), instant scale | Generous free tier, but projects pause after inactivity on free |
+| Lock-in | Plain Postgres + `DATABASE_URL` | Plain Postgres core, but app code tends to grow Supabase-client coupling |
+
+**Recommendation: Neon.** This service owns its auth already, needs plain
+Postgres + pgvector, and benefits from Neon branching (preview DB per
+deploy) and scale-to-zero cost. Pick **Supabase** only if the roadmap
+wants its bundled user-auth/storage/dashboard instead of building them.
+Other credible options: **Qdrant Cloud** (best pure vector search, less
+relational), **Turso** (SQLite/libSQL edge, no pgvector), **Pinecone**
+(managed vectors, pricier). Migration path: implement `DocumentStore`
+persistence against `DATABASE_URL` (SQLAlchemy) storing chunks+embeddings,
+keep TF-IDF/JSON as the no-DB fallback — interface already isolates this in
+`app/store.py`.

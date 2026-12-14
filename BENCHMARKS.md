@@ -11,7 +11,7 @@ not measured:
 | Metric | Before (empty repo) | After (1.0.0) | Δ |
 |---|---|---|---|
 | Source files | 0 | 10 (`app/` + UI) | new |
-| Tests | 0 | **33 passed** (unit/API/BDD) | new |
+| Tests | 0 | **42 passed** (unit/API/BDD) | new |
 | Coverage | n/a | **95.3%** (CI gate 85%) | new |
 | Endpoints | 0 | 6 (health, ingest×2, list, delete, query) | new |
 | Retrieval recall@3 (golden set) | n/a (nothing to retrieve) | **1.0** (4/4 questions) | measured |

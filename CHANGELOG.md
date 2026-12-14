@@ -4,6 +4,14 @@
 The repository previously contained only an Apache-2.0 LICENSE (commit `3cae011`).
 This release builds the system from scratch:
 
+### Added (post-audit follow-up)
+- OpenRouter-based LLM generation: `OPENROUTER_API_KEY` env (free-tier
+  friendly, default model `openrouter/free`), any model id via `LLM_MODEL`,
+  runtime switching via `PUT /api/v1/llm/model` + `GET /api/v1/llm/config`.
+  Provider resolution: explicit `LLM_PROVIDER` > OpenRouter key > OpenAI key
+  > extractive. Verified live against OpenRouter (200) during development;
+  tests hermetic via mock transport.
+
 ### Added
 - FastAPI RAG service: document ingest (JSON + .txt/.md upload), chunking,
   TF-IDF/cosine retrieval, cited extractive answers (offline default) with an

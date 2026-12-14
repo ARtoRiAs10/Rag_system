@@ -27,7 +27,7 @@ in-memory index with JSON persistence (the honest scope for a v1); license
   optional LLM generation, API-key auth, rate limiting, JSON persistence
   with atomic writes, sample-doc seeding.
 - `app_streamlit.py` — Streamlit UI (ask / ingest / upload) over the HTTP API.
-- `tests/` — 33 tests: unit (chunking/embeddings/store/generation incl. mock
+- `tests/` — 42 tests: unit (chunking/embeddings/store/generation incl. mock
   LLM transport), API integration (auth, validation, upload, rate limits),
   BDD features (cited answers, honest no-context, 401s).
 - `benchmarks/` — latency + golden-set retrieval eval (recall@3 = 1.0 on the
@@ -62,7 +62,7 @@ in-memory index with JSON persistence (the honest scope for a v1); license
 - Latency/recall numbers are on a 4-document toy corpus (see BENCHMARKS.md).
 
 ## Gates
-lint **ok** (ruff E,F,I,UP,B,S) | format **ok** | tests **33 passed** |
+lint **ok** (ruff E,F,I,UP,B,S) | format **ok** | tests **42 passed** |
 coverage **95.3%** (gate 85%) | pip-audit **clean** | bandit **clean** |
 Streamlit AppTest vs live API **ok** | Dockerfiles **buildx-check ok**
 (image builds run in CI; sandbox container networking can't reach PyPI).

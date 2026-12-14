@@ -33,9 +33,20 @@ class Settings(BaseSettings):
     MAX_UPLOAD_BYTES: int = 1_000_000
 
     # Optional LLM generation. Unset = offline extractive answers (default).
+    # Provider resolution (get_provider in generation.py):
+    #   LLM_PROVIDER=openrouter|openai|extractive  (explicit, wins)
+    #   else OPENROUTER_API_KEY set -> openrouter (free-tier friendly)
+    #   else LLM_API_KEY set       -> openai-compatible at LLM_BASE_URL
+    #   else                       -> extractive (offline)
+    LLM_PROVIDER: str = ""  # auto
     LLM_API_KEY: str = ""
-    LLM_BASE_URL: str = "https://api.openai.com/v1"
-    LLM_MODEL: str = "gpt-4o-mini"
+    OPENROUTER_API_KEY: str = ""
+    # Empty = derived from provider (openrouter.ai / api.openai.com).
+    LLM_BASE_URL: str = ""
+    # Empty = provider default (openrouter/free | gpt-4o-mini). ANY model id
+    # the provider supports works here, incl. OpenRouter `:free` variants.
+    LLM_MODEL: str = ""
+    LLM_APP_TITLE: str = "RagSystem"
 
     PERSIST_INDEX: bool = True
     # Ingest DATA_DIR/sample_docs/*.md on startup when the index is empty.

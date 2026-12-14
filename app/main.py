@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .config import settings
-from .generation import get_provider
+from .generation import get_provider, set_llm_model
 from .security import RateLimitMiddleware, require_api_key
 from .store import DocumentStore
 
@@ -155,6 +155,32 @@ def delete_document(doc_id: str):
         raise HTTPException(status_code=404, detail="Document not found")
     _persist()
     return None
+
+
+@app.get("/api/v1/llm/config", dependencies=[Depends(require_api_key)])
+def llm_config():
+    provider = get_provider()
+    return {
+        "provider": provider.name,
+        "model": getattr(provider, "model", ""),
+        "base_url": getattr(provider, "base_url", ""),
+    }
+
+
+class ModelSwitch(BaseModel):
+    model: str = Field(min_length=1, max_length=128)
+
+
+@app.put("/api/v1/llm/model", dependencies=[Depends(require_api_key)])
+def switch_model(payload: ModelSwitch):
+    """Switch the remote LLM model at runtime (any provider model id)."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._\-/:]*", payload.model):
+        raise HTTPException(status_code=422, detail="Invalid model id")
+    try:
+        provider = set_llm_model(payload.model)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"provider": provider.name, "model": provider.model}
 
 
 @app.post("/api/v1/query", dependencies=[Depends(require_api_key)])
