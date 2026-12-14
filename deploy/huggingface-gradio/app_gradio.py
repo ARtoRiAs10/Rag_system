@@ -24,7 +24,8 @@ store = DocumentStore()
 
 
 def _seed() -> None:
-    for candidate in ("data/sample_docs", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "sample_docs")):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for candidate in ("data/sample_docs", os.path.join(here, "..", "data", "sample_docs")):
         files = sorted(glob.glob(os.path.join(candidate, "*.md")))
         if files:
             for path in files:
@@ -65,7 +66,10 @@ def upload_document(file) -> str:
 
 
 with gr.Blocks(title="RagSystem") as demo:
-    gr.Markdown("# 🔎 RagSystem\nAsk questions over ingested documents — answers cite their sources.")
+    gr.Markdown(
+        "# 🔎 RagSystem\n"
+        "Ask questions over ingested documents — answers cite their sources."
+    )
     with gr.Tab("Ask"):
         question = gr.Textbox(label="Question", lines=2)
         answer_box = gr.Markdown(label="Answer")
