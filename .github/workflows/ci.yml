@@ -57,3 +57,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t rag-system-api:ci -f Dockerfile.api .
       - run: docker build -t rag-system-ui:ci -f Dockerfile.streamlit .
+      - run: docker build -t rag-system-allinone:ci -f Dockerfile.allinone .

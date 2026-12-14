@@ -95,7 +95,7 @@ on the 4-document sample corpus (toy-scale — see caveats there).
 
 ## Deployment
 
-See [docs/deployment.md](docs/deployment.md). Short version: **Docker
+See [docs/deployment.md](docs/deployment.md) (incl. a free-tier section: Cloud Run / HF Spaces all-in-one image, Oracle Always-Free VM, Render). Short version: **Docker
 Compose on a VM** (simplest full-stack), or the two `$PORT`-aware images on
 any container PaaS (Fly.io/Render/Railway/HF Spaces Docker). The Streamlit
 UI alone can go on Streamlit Community Cloud pointing `API_BASE_URL` at

@@ -70,3 +70,33 @@ relational), **Turso** (SQLite/libSQL edge, no pgvector), **Pinecone**
 persistence against `DATABASE_URL` (SQLAlchemy) storing chunks+embeddings,
 keep TF-IDF/JSON as the no-DB fallback — interface already isolates this in
 `app/store.py`.
+
+## Free-tier-only deployment
+
+Yes — with honest caveats. The all-in-one image (`Dockerfile.allinone`:
+API on internal :8000 + Streamlit UI on public `$PORT`, sample docs seeded)
+exists precisely for single-container free hosts. Verified locally:
+API `/health` + UI both serve from the one entrypoint.
+
+| Platform | What to deploy | Free-tier reality |
+|---|---|---|
+| **Google Cloud Run** ⭐ best free fit | `Dockerfile.allinone` as one service (min-instances 0), or `Dockerfile.api` + `Dockerfile.streamlit` as two | Generous free quotas (requests/CPU) after the $300 trial; card required. Scale-to-zero = cold starts (~seconds). Persistence: mount a GCS bucket at `/app/data` (`gcloud run deploy --add-volume name=data,type=cloud-storage,bucket=YOUR_BUCKET --add-volume-mount volume=data,mount-path=/app/data`) or accept seed-on-boot |
+| **Hugging Face Spaces** (Docker SDK) | `Dockerfile.allinone` (Space listens on 7860 by default — our `$PORT` default matches) | Free CPU Spaces; filesystem ephemeral (index resets on restart — sample seed covers demos); persistent storage is paid |
+| **Oracle Cloud Always-Free VM** | Full `docker-compose.yml` on an ARM Ampere free instance; images build natively arm64 | Genuinely free (not a trial) but scarce capacity + account/reclaim policies apply; best if you want the *whole* compose stack free |
+| **Render** free web services | `Dockerfile.api` + `Dockerfile.streamlit` as two free web services | 512 MB RAM, spin-down after idle, ephemeral disk (seed-on-boot covers demos); 750 free hours/mo |
+| **Streamlit Community Cloud** | UI only (`app_streamlit.py` + root requirements for streamlit/pandas/httpx) | Free, but API must be hosted elsewhere (e.g. Cloud Run above) and `API_BASE_URL` pointed at it; set the API key in the sidebar/secrets |
+| Fly.io / Railway / DigitalOcean | — | No reliable free tier (paid/minimal credit trials) — skip if free-only is a hard constraint |
+
+Deploy commands (Cloud Run example):
+
+```bash
+gcloud run deploy rag-system --source . --dockerfile Dockerfile.allinone \
+  --region us-central1 --min-instances 0 --max-instances 1 \
+  --set-env-vars ENVIRONMENT=production,API_KEY=<openssl rand -hex 32>,SEED_SAMPLE_DOCS=true,OPENROUTER_API_KEY=<optional>
+# $PORT is injected by Cloud Run; our entrypoint honours it.
+```
+
+Free-tier caveats that apply everywhere above: ephemeral filesystems
+(index resets — mitigated by seeding), cold starts after idle, and the
+OpenRouter free models have their own rate limits (429 → extractive
+fallback keeps the UI alive). None of these affect local/Compose deploys.
