@@ -6,6 +6,8 @@ colorTo: purple
 sdk: gradio
 sdk_version: 6.33.0
 app_file: app_gradio.py
+python_version: "3.12"
+short_description: "RAG demo: ask questions, get cited answers"
 pinned: false
 license: gpl-3.0
 ---

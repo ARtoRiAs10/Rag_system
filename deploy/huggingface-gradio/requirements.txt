@@ -1,7 +1,8 @@
-# Gradio Space runtime (the API service's FastAPI deps are not needed here;
-# HF installs this file at the Space root).
-gradio==6.33.0
+# HF Spaces preinstalls gradio + spaces (platform-managed) -- do NOT pin
+# them here or resolution breaks the ZeroGPU runtime (skill guidance).
+# pydantic is capped <=2.12.5: gradio[mcp] 6.33 requires pydantic<=2.12.5
+# (pinning 2.14.x caused the first Space build to fail resolution).
 numpy==2.5.5
 httpx==0.29.0
-pydantic==2.14.4
-pydantic-settings==2.16.4
+pydantic>=2.11.10,<=2.12.5
+pydantic-settings>=2.2

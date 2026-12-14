@@ -16,11 +16,19 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import gradio as gr
+import spaces  # noqa: E402  (ZeroGPU runtime; must precede any GPU-touching import)
 
 from app.generation import get_provider
 from app.store import DocumentStore
 
 store = DocumentStore()
+
+
+@spaces.GPU(duration=1)
+def _noop():
+    # ZeroGPU requires >= 1 decorated function; this Space does no GPU work
+    # (TF-IDF on CPU), so nothing ever requests a GPU and no quota is burned.
+    pass
 
 
 def _seed() -> None:
