@@ -3,7 +3,8 @@ FROM python:3.13-slim AS runtime
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PORT=8000
 WORKDIR /app
 COPY requirements.txt ./
-RUN pip install -r requirements.txt
+# API image excludes the Streamlit UI dep (playground-only line in requirements.txt)
+RUN grep -v '^streamlit' requirements.txt > /tmp/req-api.txt && pip install -r /tmp/req-api.txt
 COPY app/ ./app/
 COPY data/sample_docs/ ./data/sample_docs/
 RUN useradd --create-home --uid 10001 appuser \

@@ -10,3 +10,4 @@ data/index.json
 data/index.json.tmp
 *.tmp
 SKILL.md
+.streamlit/secrets.toml
